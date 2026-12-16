@@ -63,7 +63,7 @@ MUSIC_PLAYER_HTML = """
 
 #xmas-music-btn {
     position: fixed;
-    right: 20px;
+    left: 20px;
     bottom: 20px;
     z-index: 10000;
     width: 62px;
@@ -114,7 +114,7 @@ MUSIC_PLAYER_HTML = """
 #xmas-music-btn .xmas-hint {
     display: none;
     position: absolute;
-    right: 74px;
+    left: 74px;
     top: 50%;
     transform: translateY(-50%);
     white-space: nowrap;
@@ -134,9 +134,9 @@ MUSIC_PLAYER_HTML = """
     50%      { box-shadow: 0 10px 22px rgba(92, 53, 25, 0.35), 0 0 0 14px rgba(192, 57, 43, 0); }
 }
 @media (max-width: 640px) {
-    #xmas-music-btn { right: 14px; bottom: 14px; width: 54px; height: 54px; }
+    #xmas-music-btn { left: 14px; bottom: 14px; width: 54px; height: 54px; }
     #xmas-music-btn svg { width: 24px; height: 24px; }
-    #xmas-music-btn .xmas-hint { right: 64px; }
+    #xmas-music-btn .xmas-hint { left: 64px; }
 }
 @media (prefers-reduced-motion: reduce) {
     #xmas-music-btn, #xmas-music-btn::after { animation: none !important; }

@@ -3,6 +3,11 @@ import streamlit as st
 import hashlib
 from supabase import create_client
 
+# UI-only helpers (countdown, safe text, background pattern)
+import html
+from datetime import date
+from urllib.parse import quote
+
 # ---------------- PAGE CONFIG ----------------
 
 st.set_page_config(
@@ -33,72 +38,482 @@ def hash_code(code):
 
 # ---------------- CHRISTMAS DESIGN ----------------
 
-st.markdown("""
+# Gingerbread wallpaper: scattered festive icons on a warm beige tile
+_PATTERN_SVG = (
+    '<svg xmlns="http://www.w3.org/2000/svg" width="260" height="260">'
+    '<g font-size="26" opacity="0.6" font-family="Segoe UI Emoji,Apple Color Emoji,Noto Color Emoji">'
+    '<text x="14" y="44">🍪</text>'
+    '<text x="150" y="36">❄️</text>'
+    '<text x="88" y="112">🍬</text>'
+    '<text x="200" y="128">🎄</text>'
+    '<text x="22" y="178">❄️</text>'
+    '<text x="120" y="214">🍪</text>'
+    '<text x="214" y="236">♥</text>'
+    '</g></svg>'
+)
+_PATTERN_URL = "data:image/svg+xml;utf8," + quote(_PATTERN_SVG)
+
+st.markdown(f"""
 <style>
-.stApp {
-    background: linear-gradient(145deg, #10251c, #17432d);
-}
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap');
 
-h1, h2, h3, p, label {
-    color: white !important;
-}
+:root {{
+    --cream: #fdf6ec;
+    --cream-2: #fbefdf;
+    --card-border: #f0dcc4;
+    --brown: #7a4a2a;
+    --brown-dark: #5c3519;
+    --red: #c0392b;
+    --red-light: #e0533f;
+    --muted: #a07c5f;
+}}
 
-.main .block-container {
-    max-width: 650px;
-    padding-top: 3rem;
-}
+.stApp {{
+    background-color: #e9cfae;
+    background-image: url("{_PATTERN_URL}");
+    background-size: 260px 260px;
+    font-family: 'Nunito', sans-serif;
+}}
 
-div.stButton > button {
-    background: #bd293b;
-    color: white;
-    border: none;
+header[data-testid="stHeader"] {{
+    background: transparent;
+}}
+
+.main .block-container,
+[data-testid="stMainBlockContainer"] {{
+    max-width: 760px;
+    padding-top: 2.5rem;
+    padding-bottom: 3rem;
+}}
+
+h1, h2, h3, p, label, span, div {{
+    font-family: 'Nunito', sans-serif;
+}}
+
+p, label {{
+    color: var(--brown) !important;
+}}
+
+/* ---------- Hero card ---------- */
+.hero {{
+    position: relative;
+    background: var(--cream);
+    border: 3px solid #fff;
+    border-radius: 28px;
+    padding: 48px 36px 36px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+    box-shadow: 0 10px 30px rgba(92, 53, 25, 0.18);
+    overflow: hidden;
+}}
+
+/* white icing drips along the top edge */
+.hero::before {{
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 14px;
+    background: #fff;
+}}
+.hero::after {{
+    content: "";
+    position: absolute;
+    top: 12px; left: 0; right: 0;
+    height: 22px;
+    background:
+        radial-gradient(circle at 24px 0, #fff 13px, transparent 14px) 0 0 / 70px 22px repeat-x,
+        radial-gradient(circle at 12px 0, #fff 8px, transparent 9px) 40px 0 / 70px 22px repeat-x;
+}}
+
+.hero-text {{
+    flex: 1 1 300px;
+    min-width: 260px;
+}}
+
+.kicker {{
+    color: var(--red) !important;
+    font-weight: 800;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin: 0 0 8px 0;
+}}
+
+.hero-title {{
+    font-family: 'Fredoka', sans-serif !important;
+    color: var(--brown-dark) !important;
+    font-size: 46px;
+    font-weight: 700;
+    line-height: 1.05;
+    margin: 0 0 10px 0;
+    padding: 0;
+}}
+.hero-title .accent {{
+    color: var(--red) !important;
+    font-family: 'Fredoka', sans-serif !important;
+}}
+
+.hero-sub {{
+    color: var(--brown) !important;
+    font-weight: 700;
+    font-size: 17px;
+    margin: 0 0 6px 0;
+}}
+
+.hero-tag {{
+    color: var(--muted) !important;
+    font-size: 14px;
+    margin: 0 0 20px 0;
+}}
+
+.countdown {{
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--red);
+    border: 2px dashed rgba(255, 255, 255, 0.7);
+    outline: 4px solid var(--red);
+    border-radius: 14px;
+    padding: 8px 16px;
+}}
+.countdown .num {{
+    font-family: 'Fredoka', sans-serif !important;
+    color: #fff !important;
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1;
+}}
+.countdown .lbl {{
+    color: #fff !important;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.2;
+}}
+
+.santa-wrap {{
+    position: relative;
+    flex: 0 0 auto;
+    width: 180px;
+    height: 180px;
+    margin: 0 auto;
+}}
+.santa {{
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    background: #fff;
+    border: 3px dashed #e6c9a6;
+    outline: 8px solid #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 100px;
+    line-height: 1;
+}}
+.sparkle {{
+    position: absolute;
+    font-size: 22px;
+}}
+.sparkle.s1 {{ top: 4px; left: -8px; }}
+.sparkle.s2 {{ bottom: 18px; right: -10px; font-size: 16px; }}
+
+/* ---------- Small info cards ---------- */
+.steps {{
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin: 20px 0 22px;
+}}
+.step {{
+    background: var(--cream);
+    border: 2px solid #fff;
+    border-radius: 18px;
+    padding: 14px 16px;
+    box-shadow: 0 6px 16px rgba(92, 53, 25, 0.12);
+}}
+.step .step-label {{
+    color: var(--muted) !important;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin: 0 0 4px 0;
+}}
+.step .step-value {{
+    font-family: 'Fredoka', sans-serif !important;
+    color: var(--brown-dark) !important;
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0 0 8px 0;
+}}
+.step .bar {{
+    height: 7px;
+    border-radius: 99px;
+    background: #f1dfcc;
+    overflow: hidden;
+}}
+.step .bar span {{
+    display: block;
+    height: 100%;
+    border-radius: 99px;
+    background: repeating-linear-gradient(
+        45deg, #8a5a36, #8a5a36 6px, #a26c43 6px, #a26c43 12px
+    );
+}}
+
+@media (max-width: 640px) {{
+    .steps {{ grid-template-columns: 1fr; }}
+    .hero-title {{ font-size: 36px; }}
+}}
+
+/* ---------- Reveal section ---------- */
+.section-head {{
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 6px 0 10px;
+}}
+.section-head .icon {{
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    background: var(--brown);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    box-shadow: 0 4px 10px rgba(92, 53, 25, 0.25);
+}}
+.section-head h3 {{
+    font-family: 'Fredoka', sans-serif !important;
+    color: var(--brown-dark) !important;
+    font-size: 24px;
+    font-weight: 600;
+    margin: 0;
+    padding: 0;
+}}
+.section-head p {{
+    margin: 0;
+    font-size: 14px;
+    color: var(--muted) !important;
+}}
+
+div[data-testid="stForm"] {{
+    background: var(--cream);
+    border: 2px solid #fff;
+    border-radius: 22px;
+    padding: 22px 22px 18px;
+    box-shadow: 0 8px 22px rgba(92, 53, 25, 0.15);
+}}
+
+div[data-testid="stTextInput"] label p {{
+    color: var(--brown) !important;
+    font-weight: 700;
+}}
+
+div[data-testid="stTextInput"] div[data-baseweb="input"] {{
+    background: #fff;
+    border: 2px solid var(--card-border);
     border-radius: 12px;
-    padding: 12px;
-    font-weight: bold;
-}
+}}
+div[data-testid="stTextInput"] div[data-baseweb="input"]:focus-within {{
+    border-color: var(--red);
+}}
+div[data-testid="stTextInput"] input {{
+    background: #fff;
+    color: var(--brown-dark);
+    border-radius: 12px;
+}}
 
-div.stButton > button:hover {
-    background: #e13b4e;
-    color: white;
-}
+div.stButton > button,
+div[data-testid="stFormSubmitButton"] > button {{
+    background: var(--red);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 12px 22px;
+    font-weight: 800;
+    font-family: 'Nunito', sans-serif;
+    box-shadow: 0 6px 14px rgba(192, 57, 43, 0.35);
+    transition: transform 0.15s ease, background 0.15s ease;
+}}
+div.stButton > button p,
+div[data-testid="stFormSubmitButton"] > button p {{
+    color: #fff !important;
+    font-weight: 800;
+}}
+div.stButton > button:hover,
+div[data-testid="stFormSubmitButton"] > button:hover {{
+    background: var(--red-light);
+    color: #fff;
+    transform: translateY(-1px);
+}}
+div.stButton > button:focus,
+div[data-testid="stFormSubmitButton"] > button:focus {{
+    color: #fff;
+}}
 
-div[data-testid="stTextInput"] input {
-    border-radius: 10px;
-}
+div[data-testid="stAlert"] {{
+    border-radius: 14px;
+}}
 
+/* ---------- Assignment card ---------- */
+.assign-card {{
+    background: var(--cream);
+    border: 2px solid #fff;
+    border-radius: 22px;
+    padding: 22px;
+    margin: 18px 0;
+    box-shadow: 0 8px 22px rgba(92, 53, 25, 0.15);
+}}
+.assign-top {{
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-bottom: 14px;
+    border-bottom: 2px dashed var(--card-border);
+}}
+.avatar {{
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--red);
+    border: 3px solid #fff;
+    outline: 2px solid var(--red);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+}}
+.assign-top .who-label {{
+    color: var(--muted) !important;
+    font-size: 13px;
+    margin: 0;
+}}
+.assign-top .who {{
+    font-family: 'Fredoka', sans-serif !important;
+    color: var(--brown-dark) !important;
+    font-size: 30px;
+    font-weight: 700;
+    margin: 0;
+    padding: 0;
+    line-height: 1.1;
+}}
+.pills {{
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+}}
+.pill {{
+    background: #fff;
+    border: 2px solid var(--card-border);
+    color: var(--brown) !important;
+    border-radius: 12px;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 700;
+}}
+.pill.on {{
+    background: var(--brown);
+    border-color: var(--brown);
+    color: #fff !important;
+}}
+.secret-note {{
+    margin-top: 14px;
+    background: var(--cream-2);
+    border-radius: 12px;
+    padding: 10px 14px;
+    color: var(--brown) !important;
+    font-size: 14px;
+}}
+
+.footer {{
+    text-align: center;
+    margin-top: 28px;
+}}
+.footer span {{
+    display: inline-block;
+    background: var(--cream);
+    border: 2px solid #fff;
+    border-radius: 999px;
+    padding: 8px 18px;
+    color: var(--brown) !important;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(92, 53, 25, 0.12);
+}}
 </style>
 """, unsafe_allow_html=True)
 
 
 # ---------------- MAIN WEBSITE ----------------
 
+_today = date.today()
+_christmas = date(_today.year, 12, 25)
+if _today > _christmas:
+    _christmas = date(_today.year + 1, 12, 25)
+_days_left = (_christmas - _today).days
+
+if _days_left == 0:
+    _countdown = (
+        '<span class="num">🎄</span>'
+        '<span class="lbl">It\'s<br>Christmas!</span>'
+    )
+else:
+    _countdown = (
+        f'<span class="num">{_days_left}</span>'
+        f'<span class="lbl">{"day" if _days_left == 1 else "days"} until<br>Christmas</span>'
+    )
+
 st.markdown(
-    "<h1 style='text-align:center;'>🎄 Christmas Gift Exchange 🎁</h1>",
+    '<div class="hero">'
+    '<div class="hero-text">'
+    '<p class="kicker">Family Christmas Exchange 2026</p>'
+    '<h1 class="hero-title">Christmas <span class="accent">Gift</span> Exchange</h1>'
+    '<p class="hero-sub">The Wilson-Ekaun Family Christmas Exchange 2026 ✨</p>'
+    '<p class="hero-tag">Christmas is about giving, sharing and making memories. ❤️</p>'
+    f'<div class="countdown">{_countdown}</div>'
+    '</div>'
+    '<div class="santa-wrap">'
+    '<div class="santa">🎅</div>'
+    '<span class="sparkle s1">✨</span>'
+    '<span class="sparkle s2">✨</span>'
+    '</div>'
+    '</div>',
     unsafe_allow_html=True
 )
 
 st.markdown(
-    "<p style='text-align:center;'>"
-    "The Wilson-Ekaun Family Christmas Exchange 2026"
-    "</p>",
+    '<div class="steps">'
+    '<div class="step"><p class="step-label">Step 1</p>'
+    '<p class="step-value">🔑 Enter code</p>'
+    '<div class="bar"><span style="width:33%"></span></div></div>'
+    '<div class="step"><p class="step-label">Step 2</p>'
+    '<p class="step-value">🎁 Reveal</p>'
+    '<div class="bar"><span style="width:66%"></span></div></div>'
+    '<div class="step"><p class="step-label">Step 3</p>'
+    '<p class="step-value">🤫 Keep it secret</p>'
+    '<div class="bar"><span style="width:100%"></span></div></div>'
+    '</div>',
     unsafe_allow_html=True
 )
 
-st.write(" ")
 st.markdown(
-    "<p style='text-align:center;'>"
-    "Christmas is about giving, sharing and making memories. ❤️"
-    "</p>",
+    '<div class="section-head">'
+    '<div class="icon">🎅</div>'
+    '<div>'
+    '<h3>Reveal your Christmas assignment</h3>'
+    '<p>Enter your personal secret code below to discover '
+    'the person you will be buying a gift for.</p>'
+    '</div>'
+    '</div>',
     unsafe_allow_html=True
-)
-
-st.divider()
-
-st.subheader("🎅 Reveal your Christmas assignment")
-
-st.write(
-    "Enter your personal secret code below to discover "
-    "the person you will be buying a gift for."
 )
 
 with st.form("reveal_form"):
@@ -149,31 +564,26 @@ if "my_recipient" in st.session_state:
 
     st.success("Your assignment is ready! 🎉")
 
+    _name = html.escape(str(st.session_state["my_recipient"]))
+    _initial = _name[:1].upper() if _name else "🎁"
+
     st.markdown(
-        f"""
-        <div style="
-            background:#fff4e5;
-            padding:35px 20px;
-            border-radius:20px;
-            text-align:center;
-            margin-top:20px;
-            margin-bottom:20px;
-        ">
-            <p style="color:#17432d !important;
-                      font-size:18px;">
-                You are buying a Christmas gift for:
-            </p>
-
-            <h1 style="color:#bd293b !important;
-                       font-size:35px;">
-                🎁 {st.session_state["my_recipient"]}
-            </h1>
-
-            <p style="color:#17432d !important;">
-                Keep your assignment a secret! 🤫
-            </p>
-        </div>
-        """,
+        '<div class="assign-card">'
+        '<div class="assign-top">'
+        f'<div class="avatar">{_initial}</div>'
+        '<div>'
+        '<p class="who-label">You are buying a Christmas gift for:</p>'
+        f'<h2 class="who">🎁 {_name}</h2>'
+        '</div>'
+        '</div>'
+        '<div class="pills">'
+        '<span class="pill on">🎅 Assigned</span>'
+        '<span class="pill">🛒 Buy</span>'
+        '<span class="pill">🎀 Wrap</span>'
+        '<span class="pill">🎄 Under tree</span>'
+        '</div>'
+        '<div class="secret-note">Keep your assignment a secret! 🤫</div>'
+        '</div>',
         unsafe_allow_html=True
     )
 
@@ -181,11 +591,9 @@ if "my_recipient" in st.session_state:
         del st.session_state["my_recipient"]
         st.rerun()
 
-st.divider()
-
 st.markdown(
-    "<p style='text-align:center;'>"
-    "✨ Merry Christmas & Happy Gift Giving! ✨"
-    "</p>",
+    '<div class="footer">'
+    '<span>✨ Merry Christmas &amp; Happy Gift Giving! ✨</span>'
+    '</div>',
     unsafe_allow_html=True
 )

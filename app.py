@@ -3,10 +3,11 @@ import streamlit as st
 import hashlib
 from supabase import create_client
 
-# UI-only helpers (countdown, safe text, background pattern)
+# UI-only helpers (countdown, safe text, Santa image)
 import html
+import base64
 from datetime import date
-from urllib.parse import quote
+from pathlib import Path
 
 # ---------------- PAGE CONFIG ----------------
 
@@ -38,20 +39,15 @@ def hash_code(code):
 
 # ---------------- CHRISTMAS DESIGN ----------------
 
-# Gingerbread wallpaper: scattered festive icons on a warm beige tile
-_PATTERN_SVG = (
-    '<svg xmlns="http://www.w3.org/2000/svg" width="260" height="260">'
-    '<g font-size="26" opacity="0.6" font-family="Segoe UI Emoji,Apple Color Emoji,Noto Color Emoji">'
-    '<text x="14" y="44">🍪</text>'
-    '<text x="150" y="36">❄️</text>'
-    '<text x="88" y="112">🍬</text>'
-    '<text x="200" y="128">🎄</text>'
-    '<text x="22" y="178">❄️</text>'
-    '<text x="120" y="214">🍪</text>'
-    '<text x="214" y="236">♥</text>'
-    '</g></svg>'
-)
-_PATTERN_URL = "data:image/svg+xml;utf8," + quote(_PATTERN_SVG)
+# Santa picture, embedded so it works locally and on Streamlit Cloud
+@st.cache_data
+def load_santa_image():
+    image_path = Path(__file__).parent / "images" / "santa.png"
+    try:
+        encoded = base64.b64encode(image_path.read_bytes()).decode()
+        return f'<img class="santa-img" src="data:image/png;base64,{encoded}" alt="Santa">'
+    except FileNotFoundError:
+        return '<div class="santa-fallback">🎅</div>'
 
 st.markdown(f"""
 <style>
@@ -70,8 +66,6 @@ st.markdown(f"""
 
 .stApp {{
     background-color: #e9cfae;
-    background-image: url("{_PATTERN_URL}");
-    background-size: 260px 260px;
     font-family: 'Nunito', sans-serif;
 }}
 
@@ -196,29 +190,26 @@ p, label {{
 .santa-wrap {{
     position: relative;
     flex: 0 0 auto;
-    width: 180px;
-    height: 180px;
-    margin: 0 auto;
+    width: 230px;
+    margin: -20px auto -16px;
 }}
-.santa {{
-    width: 180px;
-    height: 180px;
-    border-radius: 50%;
-    background: #fff;
-    border: 3px dashed #e6c9a6;
-    outline: 8px solid #fff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 100px;
+.santa-img {{
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 8px 12px rgba(92, 53, 25, 0.25));
+}}
+.santa-fallback {{
+    font-size: 110px;
     line-height: 1;
+    text-align: center;
 }}
 .sparkle {{
     position: absolute;
     font-size: 22px;
 }}
-.sparkle.s1 {{ top: 4px; left: -8px; }}
-.sparkle.s2 {{ bottom: 18px; right: -10px; font-size: 16px; }}
+.sparkle.s1 {{ top: 10px; left: -6px; }}
+.sparkle.s2 {{ bottom: 30px; right: -8px; font-size: 16px; }}
 
 /* ---------- Small info cards ---------- */
 .steps {{
@@ -481,7 +472,7 @@ st.markdown(
     f'<div class="countdown">{_countdown}</div>'
     '</div>'
     '<div class="santa-wrap">'
-    '<div class="santa">🎅</div>'
+    f'{load_santa_image()}'
     '<span class="sparkle s1">✨</span>'
     '<span class="sparkle s2">✨</span>'
     '</div>'

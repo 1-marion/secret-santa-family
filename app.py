@@ -47,6 +47,10 @@ MUSIC_PATH = (
     / "Michael_Buble_-_Holly_Jolly_Christmas_minus_P-3_(mp3.pm).mp3"
 )
 
+# NOTE: inside the <script> below, every "<" that starts a tag is written as
+# \\u003c. Streamlit's HTML sanitizer deletes any script whose code contains
+# tag-like text such as "<svg" or "<span", which would stop the button and
+# music from working.
 MUSIC_PLAYER_HTML = """
 <div class="xmas-music-anchor"></div>
 <style>
@@ -146,12 +150,12 @@ MUSIC_PLAYER_HTML = """
 (function () {
     var STORE_KEY = "xmasMusicMuted";
     var ICON_ON =
-        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3z"/>' +
-        '<path d="M16.5 12a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/>' +
-        '<path d="M14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+        '\\u003csvg viewBox="0 0 24 24" aria-hidden="true">\\u003cpath d="M3 9v6h4l5 5V4L7 9H3z"/>' +
+        '\\u003cpath d="M16.5 12a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/>' +
+        '\\u003cpath d="M14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/>\\u003c/svg>';
     var ICON_OFF =
-        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3z"/>' +
-        '<path d="M16.6 8.2l-1.4 1.4 2.4 2.4-2.4 2.4 1.4 1.4 2.4-2.4 2.4 2.4 1.4-1.4-2.4-2.4 2.4-2.4-1.4-1.4-2.4 2.4z"/></svg>';
+        '\\u003csvg viewBox="0 0 24 24" aria-hidden="true">\\u003cpath d="M3 9v6h4l5 5V4L7 9H3z"/>' +
+        '\\u003cpath d="M16.6 8.2l-1.4 1.4 2.4 2.4-2.4 2.4 1.4 1.4 2.4-2.4 2.4 2.4 1.4-1.4-2.4-2.4 2.4-2.4-1.4-1.4-2.4 2.4z"/>\\u003c/svg>';
 
     function userMuted() {
         try { return localStorage.getItem(STORE_KEY) === "1"; } catch (e) { return false; }
@@ -200,7 +204,7 @@ MUSIC_PLAYER_HTML = """
         var btn = document.createElement("button");
         btn.id = "xmas-music-btn";
         btn.type = "button";
-        btn.innerHTML = '<span class="xmas-icon"></span><span class="xmas-hint">Tap for music 🎄</span>';
+        btn.innerHTML = '\\u003cspan class="xmas-icon">\\u003c/span>\\u003cspan class="xmas-hint">Tap for music 🎄\\u003c/span>';
         btn.addEventListener("click", function (event) {
             event.stopPropagation();
             var audio = getAudio();

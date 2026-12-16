@@ -40,9 +40,21 @@ def hash_code(code):
 # ---------------- CHRISTMAS DESIGN ----------------
 
 # Santa picture, embedded so it works locally and on Streamlit Cloud
+SANTA_IMAGE_PATH = Path(__file__).parent / "images" / "santa.png"
+
+
+def _santa_image_version():
+    # Changes whenever the image file is replaced, so the cache refreshes
+    try:
+        return SANTA_IMAGE_PATH.stat().st_mtime
+    except FileNotFoundError:
+        return 0
+
+
 @st.cache_data
-def load_santa_image():
-    image_path = Path(__file__).parent / "images" / "santa.png"
+def load_santa_image(version=None):
+    # "version" is only used as the cache key: a new image file = a fresh load
+    image_path = SANTA_IMAGE_PATH
     try:
         encoded = base64.b64encode(image_path.read_bytes()).decode()
         return f'<img class="santa-img" src="data:image/png;base64,{encoded}" alt="Santa">'
@@ -197,19 +209,14 @@ p, label {{
     display: block;
     width: 100%;
     height: auto;
-    filter: drop-shadow(0 8px 12px rgba(92, 53, 25, 0.25));
+    /* blend into the hero: any light edge pixels take on the cream colour */
+    mix-blend-mode: multiply;
 }}
 .santa-fallback {{
     font-size: 110px;
     line-height: 1;
     text-align: center;
 }}
-.sparkle {{
-    position: absolute;
-    font-size: 22px;
-}}
-.sparkle.s1 {{ top: 10px; left: -6px; }}
-.sparkle.s2 {{ bottom: 30px; right: -8px; font-size: 16px; }}
 
 /* ---------- Small info cards ---------- */
 .steps {{
@@ -537,14 +544,12 @@ st.markdown(
     '<div class="hero-text">'
     '<p class="kicker">Family Christmas Exchange 2026</p>'
     '<h1 class="hero-title">Christmas <span class="accent">Gift</span> Exchange</h1>'
-    '<p class="hero-sub">The Wilson-Ekaun Family Christmas Exchange 2026 ✨</p>'
+    '<p class="hero-sub">The Wilson-Ekaun Family Christmas Exchange 2026 </p>'
     '<p class="hero-tag">Christmas is about giving, sharing and making memories. ❤️</p>'
     f'<div class="countdown">{_countdown}</div>'
     '</div>'
     '<div class="santa-wrap">'
-    f'{load_santa_image()}'
-    '<span class="sparkle s1">✨</span>'
-    '<span class="sparkle s2">✨</span>'
+    f'{load_santa_image(_santa_image_version())}'
     '</div>'
     '</div>',
     unsafe_allow_html=True
@@ -654,7 +659,7 @@ if "my_recipient" in st.session_state:
 
 st.markdown(
     '<div class="footer">'
-    '<span>✨ Merry Christmas &amp; Happy Gift Giving! ✨</span>'
+    '<span>Merry Christmas &amp; Happy Gift Giving!</span>'
     '</div>',
     unsafe_allow_html=True
 )

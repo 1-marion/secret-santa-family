@@ -331,8 +331,13 @@ p, label {{
 .section-head {{
     display: flex;
     align-items: center;
-    gap: 12px;
-    margin: 6px 0 10px;
+    gap: 14px;
+    margin: 6px 0 12px;
+    background: var(--cream);
+    border: 2px solid #fff;
+    border-radius: 20px;
+    padding: 16px 20px;
+    box-shadow: 0 6px 16px rgba(92, 53, 25, 0.12);
 }}
 .section-head .icon {{
     width: 46px;
@@ -711,6 +716,7 @@ div[data-testid="stFormSubmitButton"] > button:active {{
         gap: 10px;
     }}
 
+    .section-head {{ padding: 12px 14px; gap: 12px; }}
     .section-head h3 {{ font-size: 20px; }}
     .section-head .icon {{
         width: 40px;

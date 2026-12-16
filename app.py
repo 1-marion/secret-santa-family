@@ -61,6 +61,64 @@ def load_santa_image(version=None):
     except FileNotFoundError:
         return '<div class="santa-fallback">🎅</div>'
 
+# Page wallpaper: small Christmas icons scattered on a repeating tile
+DECOR_DIR = Path(__file__).parent / "images" / "decor"
+DECOR_NAMES = ["tree", "holly", "candy-cane", "gingerbread"]
+
+# (icon, x, y, width, height, rotation) inside a 360 x 360 tile
+DECOR_LAYOUT = [
+    ("tree",        36,  18, 54, 78,  -8),
+    ("gingerbread", 196, 34, 64, 60,  10),
+    ("holly",       300, 26, 44, 46, -14),
+    ("holly",       118, 150, 56, 58,  15),
+    ("candy-cane",  292, 132, 38, 68,  20),
+    ("gingerbread", 18,  236, 56, 52, -12),
+    ("candy-cane",  178, 262, 36, 64, -18),
+    ("tree",        270, 262, 48, 70,   6),
+]
+
+
+def _decor_version():
+    # Changes whenever an icon file is replaced, so the cache refreshes
+    try:
+        return tuple((DECOR_DIR / f"{n}.png").stat().st_mtime for n in DECOR_NAMES)
+    except FileNotFoundError:
+        return ()
+
+
+@st.cache_data
+def build_wallpaper_css(version=None):
+    # "version" is only used as the cache key
+    try:
+        icons = {
+            n: base64.b64encode((DECOR_DIR / f"{n}.png").read_bytes()).decode()
+            for n in DECOR_NAMES
+        }
+    except FileNotFoundError:
+        return ""  # icons missing: keep the plain background
+
+    defs = "".join(
+        f'<image id="{n}" width="100" height="100" preserveAspectRatio="xMidYMid meet" '
+        f'href="data:image/png;base64,{data}" xlink:href="data:image/png;base64,{data}"/>'
+        for n, data in icons.items()
+    )
+    placed = "".join(
+        f'<use href="#{n}" xlink:href="#{n}" '
+        f'transform="translate({x} {y}) rotate({r} {max(w, h) / 2} {max(w, h) / 2}) '
+        f'scale({max(w, h) / 100})"/>'
+        for n, x, y, w, h, r in DECOR_LAYOUT
+    )
+    svg = (
+        '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
+        'width="360" height="360" viewBox="0 0 360 360">'
+        f'<defs>{defs}</defs><g opacity="0.7">{placed}</g></svg>'
+    )
+    encoded = base64.b64encode(svg.encode()).decode()
+    return f'background-image: url("data:image/svg+xml;base64,{encoded}");'
+
+
+_wallpaper_css = build_wallpaper_css(_decor_version())
+
 st.markdown(f"""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap');
@@ -78,7 +136,13 @@ st.markdown(f"""
 
 .stApp {{
     background-color: #e9cfae;
+    {_wallpaper_css}
+    background-size: 360px 360px;
+    background-repeat: repeat;
     font-family: 'Nunito', sans-serif;
+}}
+@media (max-width: 640px) {{
+    .stApp {{ background-size: 280px 280px; }}
 }}
 
 header[data-testid="stHeader"] {{

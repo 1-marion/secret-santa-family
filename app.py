@@ -37,6 +37,237 @@ def hash_code(code):
     return hashlib.sha256(code.encode()).hexdigest()
 
 
+# ---------------- BACKGROUND MUSIC ----------------
+# Loaded first (before the large images/styles) so it starts as early as
+# possible, and kept at the top so it stays mounted and keeps playing when
+# the page reruns after a code is submitted.
+
+MUSIC_PATH = (
+    Path(__file__).parent / "music"
+    / "Michael_Buble_-_Holly_Jolly_Christmas_minus_P-3_(mp3.pm).mp3"
+)
+
+MUSIC_PLAYER_HTML = """
+<div class="xmas-music-anchor"></div>
+<style>
+/* hide Streamlit's own audio bar: our round button controls it */
+[data-testid="stElementContainer"]:has([data-testid="stAudio"]),
+[data-testid="stElementContainer"]:has(.xmas-music-anchor) {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    overflow: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+#xmas-music-btn {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 10000;
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    border: 3px solid #fff;
+    outline: 3px solid #c0392b;
+    background: radial-gradient(circle at 35% 30%, #e0533f, #c0392b 60%, #a52f23);
+    box-shadow: 0 10px 22px rgba(92, 53, 25, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.15s ease, background 0.2s ease, outline-color 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+#xmas-music-btn:hover { transform: scale(1.07); }
+#xmas-music-btn:active { transform: scale(0.94); }
+#xmas-music-btn svg {
+    width: 28px;
+    height: 28px;
+    fill: #fff;
+    position: relative;
+    z-index: 1;
+}
+
+/* dashed "record" ring that spins while music plays */
+#xmas-music-btn::after {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    border-radius: 50%;
+    border: 2px dashed rgba(255, 255, 255, 0.75);
+}
+#xmas-music-btn.is-playing::after {
+    animation: xmasSpin 6s linear infinite;
+}
+
+/* muted / not playing: warm brown, like the theme's other buttons */
+#xmas-music-btn.is-off {
+    background: radial-gradient(circle at 35% 30%, #94603a, #7a4a2a 60%, #5c3519);
+    outline-color: #7a4a2a;
+}
+
+/* browser blocked autoplay: pulse + "tap for music" bubble */
+#xmas-music-btn.needs-tap { animation: xmasPulse 1.6s ease-in-out infinite; }
+#xmas-music-btn .xmas-hint {
+    display: none;
+    position: absolute;
+    right: 74px;
+    top: 50%;
+    transform: translateY(-50%);
+    white-space: nowrap;
+    background: #fdf6ec;
+    color: #7a4a2a;
+    border: 2px solid #fff;
+    border-radius: 999px;
+    padding: 6px 12px;
+    font: 700 13px 'Nunito', sans-serif;
+    box-shadow: 0 6px 14px rgba(92, 53, 25, 0.2);
+}
+#xmas-music-btn.needs-tap .xmas-hint { display: block; }
+
+@keyframes xmasSpin { to { transform: rotate(360deg); } }
+@keyframes xmasPulse {
+    0%, 100% { box-shadow: 0 10px 22px rgba(92, 53, 25, 0.35), 0 0 0 0 rgba(192, 57, 43, 0.5); }
+    50%      { box-shadow: 0 10px 22px rgba(92, 53, 25, 0.35), 0 0 0 14px rgba(192, 57, 43, 0); }
+}
+@media (max-width: 640px) {
+    #xmas-music-btn { right: 14px; bottom: 14px; width: 54px; height: 54px; }
+    #xmas-music-btn svg { width: 24px; height: 24px; }
+    #xmas-music-btn .xmas-hint { right: 64px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    #xmas-music-btn, #xmas-music-btn::after { animation: none !important; }
+}
+</style>
+<script>
+(function () {
+    var STORE_KEY = "xmasMusicMuted";
+    var ICON_ON =
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3z"/>' +
+        '<path d="M16.5 12a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/>' +
+        '<path d="M14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+    var ICON_OFF =
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3z"/>' +
+        '<path d="M16.6 8.2l-1.4 1.4 2.4 2.4-2.4 2.4 1.4 1.4 2.4-2.4 2.4 2.4 1.4-1.4-2.4-2.4 2.4-2.4-1.4-1.4-2.4 2.4z"/></svg>';
+
+    function userMuted() {
+        try { return localStorage.getItem(STORE_KEY) === "1"; } catch (e) { return false; }
+    }
+    function setUserMuted(value) {
+        try { localStorage.setItem(STORE_KEY, value ? "1" : "0"); } catch (e) {}
+    }
+    function getAudio() {
+        return document.querySelector('audio[data-testid="stAudio"]') ||
+               document.querySelector('[data-testid="stAudio"] audio');
+    }
+
+    function render() {
+        var btn = document.getElementById("xmas-music-btn");
+        if (!btn) return;
+        var audio = getAudio();
+        var playing = !!audio && !audio.paused && !audio.muted;
+        btn.classList.toggle("is-playing", playing);
+        btn.classList.toggle("is-off", !playing);
+        btn.classList.toggle("needs-tap", !!audio && audio.paused && !userMuted());
+        btn.setAttribute("aria-label", playing ? "Mute music" : "Play music");
+        btn.setAttribute("aria-pressed", playing ? "true" : "false");
+        btn.title = playing ? "Mute music" : "Play music";
+        btn.querySelector(".xmas-icon").innerHTML = playing ? ICON_ON : ICON_OFF;
+    }
+
+    function tryPlay() {
+        var audio = getAudio();
+        if (!audio) return;
+        audio.loop = true;
+        audio.volume = 0.6;
+        audio.muted = userMuted();
+        if (userMuted()) { render(); return; }
+        var attempt = audio.play();
+        if (attempt && attempt.then) {
+            attempt.then(render, render);
+        } else {
+            render();
+        }
+    }
+
+    // Only set up once per page, even if Streamlit reruns the script
+    if (!window.__xmasMusicSetup) {
+        window.__xmasMusicSetup = true;
+
+        var btn = document.createElement("button");
+        btn.id = "xmas-music-btn";
+        btn.type = "button";
+        btn.innerHTML = '<span class="xmas-icon"></span><span class="xmas-hint">Tap for music 🎄</span>';
+        btn.addEventListener("click", function (event) {
+            event.stopPropagation();
+            var audio = getAudio();
+            if (!audio) return;
+            if (audio.paused || audio.muted) {
+                setUserMuted(false);
+                audio.muted = false;
+                audio.loop = true;
+                var attempt = audio.play();
+                if (attempt && attempt.then) attempt.then(render, render);
+            } else {
+                setUserMuted(true);
+                audio.muted = true;
+            }
+            render();
+        });
+        document.body.appendChild(btn);
+
+        // Autoplay blocked? Start on the very first tap / click / key anywhere
+        var unlockEvents = ["pointerdown", "touchstart", "keydown"];
+        function unlock(event) {
+            if (event.target && event.target.closest && event.target.closest("#xmas-music-btn")) return;
+            var audio = getAudio();
+            if (!audio || userMuted() || !audio.paused) return;
+            audio.muted = false;
+            var attempt = audio.play();
+            if (attempt && attempt.then) attempt.then(render, render);
+        }
+        unlockEvents.forEach(function (name) {
+            document.addEventListener(name, unlock, true);
+        });
+
+        // Keep the button in sync with the audio (media events don't bubble,
+        // so listen in the capture phase)
+        ["play", "playing", "pause", "volumechange", "ended"].forEach(function (name) {
+            document.addEventListener(name, render, true);
+        });
+
+        // Start as soon as the audio element appears (and again if
+        // Streamlit ever re-creates it)
+        var lastAudio = null;
+        function check() {
+            var audio = getAudio();
+            if (audio && audio !== lastAudio) {
+                lastAudio = audio;
+                audio.preload = "auto";
+                tryPlay();
+            }
+        }
+        new MutationObserver(check).observe(document.body, { childList: true, subtree: true });
+        check();
+    }
+    render();
+})();
+</script>
+"""
+
+if MUSIC_PATH.exists():
+    st.audio(
+        str(MUSIC_PATH),
+        format="audio/mpeg",
+        loop=True,
+        autoplay=True
+    )
+    st.html(MUSIC_PLAYER_HTML, unsafe_allow_javascript=True)
+
+
 # ---------------- CHRISTMAS DESIGN ----------------
 
 # Santa picture, embedded so it works locally and on Streamlit Cloud
@@ -677,33 +908,6 @@ div[data-testid="stFormSubmitButton"] > button:active {{
     .snow {{ display: none; }}
 }}
 
-/* ---------- Background music player (floating, bottom-right) ---------- */
-audio[data-testid="stAudio"],
-div[data-testid="stAudio"] {{
-    position: fixed;
-    right: 16px;
-    bottom: 16px;
-    z-index: 1000;
-    width: 280px !important;
-    max-width: calc(100vw - 32px);
-    height: 44px;
-    border-radius: 999px;
-    background: var(--cream);
-    border: 2px solid #fff;
-    box-shadow: 0 8px 20px rgba(92, 53, 25, 0.25);
-}}
-@media (max-width: 640px) {{
-    audio[data-testid="stAudio"],
-    div[data-testid="stAudio"] {{
-        right: 50%;
-        transform: translateX(50%);
-        bottom: 12px;
-        width: 240px !important;
-    }}
-    /* leave room so the player doesn't cover the footer */
-    [data-testid="stMainBlockContainer"] {{ padding-bottom: 80px; }}
-}}
-
 /* ---------- Responsive ---------- */
 @media (max-width: 768px) {{
     .main .block-container,
@@ -781,76 +985,6 @@ div[data-testid="stAudio"] {{
 }}
 </style>
 """, unsafe_allow_html=True)
-
-
-# ---------------- BACKGROUND MUSIC ----------------
-
-MUSIC_PATH = (
-    Path(__file__).parent / "music"
-    / "Michael_Buble_-_Holly_Jolly_Christmas_minus_P-3_(mp3.pm).mp3"
-)
-
-if MUSIC_PATH.exists():
-    # Placed before the rest of the page so it stays mounted (and keeps
-    # playing) when the page reruns after a code is submitted
-    st.audio(
-        str(MUSIC_PATH),
-        format="audio/mpeg",
-        loop=True,
-        autoplay=True
-    )
-
-    # Browsers block sound until the visitor interacts with the page.
-    # Try to play straight away; if blocked, start on the first click/tap/key.
-    st.html(
-        """
-        <script>
-        (function () {
-            if (window.__xmasMusicSetup) return;
-            window.__xmasMusicSetup = true;
-
-            function getAudio() {
-                return document.querySelector('audio[data-testid="stAudio"], [data-testid="stAudio"] audio, audio');
-            }
-
-            function startOnInteraction() {
-                var events = ["pointerdown", "touchstart", "keydown"];
-                function handler() {
-                    var audio = getAudio();
-                    if (audio && audio.paused) {
-                        audio.loop = true;
-                        audio.play().catch(function () {});
-                    }
-                    events.forEach(function (e) {
-                        document.removeEventListener(e, handler, true);
-                    });
-                }
-                events.forEach(function (e) {
-                    document.addEventListener(e, handler, true);
-                });
-            }
-
-            var tries = 0;
-            var timer = setInterval(function () {
-                var audio = getAudio();
-                tries += 1;
-                if (!audio && tries < 50) return;
-                clearInterval(timer);
-                if (!audio) return;
-                audio.loop = true;
-                audio.volume = 0.6;
-                var attempt = audio.play();
-                if (attempt && attempt.catch) {
-                    attempt.catch(startOnInteraction);
-                } else if (audio.paused) {
-                    startOnInteraction();
-                }
-            }, 200);
-        })();
-        </script>
-        """,
-        unsafe_allow_javascript=True
-    )
 
 
 # ---------------- MAIN WEBSITE ----------------

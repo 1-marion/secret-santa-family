@@ -677,6 +677,33 @@ div[data-testid="stFormSubmitButton"] > button:active {{
     .snow {{ display: none; }}
 }}
 
+/* ---------- Background music player (floating, bottom-right) ---------- */
+audio[data-testid="stAudio"],
+div[data-testid="stAudio"] {{
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 1000;
+    width: 280px !important;
+    max-width: calc(100vw - 32px);
+    height: 44px;
+    border-radius: 999px;
+    background: var(--cream);
+    border: 2px solid #fff;
+    box-shadow: 0 8px 20px rgba(92, 53, 25, 0.25);
+}}
+@media (max-width: 640px) {{
+    audio[data-testid="stAudio"],
+    div[data-testid="stAudio"] {{
+        right: 50%;
+        transform: translateX(50%);
+        bottom: 12px;
+        width: 240px !important;
+    }}
+    /* leave room so the player doesn't cover the footer */
+    [data-testid="stMainBlockContainer"] {{ padding-bottom: 80px; }}
+}}
+
 /* ---------- Responsive ---------- */
 @media (max-width: 768px) {{
     .main .block-container,
@@ -754,6 +781,76 @@ div[data-testid="stFormSubmitButton"] > button:active {{
 }}
 </style>
 """, unsafe_allow_html=True)
+
+
+# ---------------- BACKGROUND MUSIC ----------------
+
+MUSIC_PATH = (
+    Path(__file__).parent / "music"
+    / "Michael_Buble_-_Holly_Jolly_Christmas_minus_P-3_(mp3.pm).mp3"
+)
+
+if MUSIC_PATH.exists():
+    # Placed before the rest of the page so it stays mounted (and keeps
+    # playing) when the page reruns after a code is submitted
+    st.audio(
+        str(MUSIC_PATH),
+        format="audio/mpeg",
+        loop=True,
+        autoplay=True
+    )
+
+    # Browsers block sound until the visitor interacts with the page.
+    # Try to play straight away; if blocked, start on the first click/tap/key.
+    st.html(
+        """
+        <script>
+        (function () {
+            if (window.__xmasMusicSetup) return;
+            window.__xmasMusicSetup = true;
+
+            function getAudio() {
+                return document.querySelector('audio[data-testid="stAudio"], [data-testid="stAudio"] audio, audio');
+            }
+
+            function startOnInteraction() {
+                var events = ["pointerdown", "touchstart", "keydown"];
+                function handler() {
+                    var audio = getAudio();
+                    if (audio && audio.paused) {
+                        audio.loop = true;
+                        audio.play().catch(function () {});
+                    }
+                    events.forEach(function (e) {
+                        document.removeEventListener(e, handler, true);
+                    });
+                }
+                events.forEach(function (e) {
+                    document.addEventListener(e, handler, true);
+                });
+            }
+
+            var tries = 0;
+            var timer = setInterval(function () {
+                var audio = getAudio();
+                tries += 1;
+                if (!audio && tries < 50) return;
+                clearInterval(timer);
+                if (!audio) return;
+                audio.loop = true;
+                audio.volume = 0.6;
+                var attempt = audio.play();
+                if (attempt && attempt.catch) {
+                    attempt.catch(startOnInteraction);
+                } else if (audio.paused) {
+                    startOnInteraction();
+                }
+            }, 200);
+        })();
+        </script>
+        """,
+        unsafe_allow_javascript=True
+    )
 
 
 # ---------------- MAIN WEBSITE ----------------

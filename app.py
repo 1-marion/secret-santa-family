@@ -341,7 +341,7 @@ div[data-testid="stFormSubmitButton"] > button p {{
 }}
 div.stButton > button:hover,
 div[data-testid="stFormSubmitButton"] > button:hover {{
-    background: var(--red-light);
+    background-color: var(--red-light);
     color: #fff;
     transform: translateY(-1px);
 }}
@@ -442,6 +442,172 @@ div[data-testid="stAlert"] {{
     font-weight: 700;
     box-shadow: 0 4px 12px rgba(92, 53, 25, 0.12);
 }}
+/* ================= ANIMATIONS (CSS-only, React Bits style) ================= */
+
+@keyframes fadeUp {{
+    from {{ opacity: 0; transform: translateY(24px); }}
+    to   {{ opacity: 1; transform: none; }}
+}}
+@keyframes letterRise {{
+    from {{ opacity: 0; transform: translateY(60%) rotate(6deg); filter: blur(4px); }}
+    to   {{ opacity: 1; transform: none; filter: blur(0); }}
+}}
+@keyframes popIn {{
+    0%   {{ opacity: 0; transform: scale(0.6); }}
+    60%  {{ opacity: 1; transform: scale(1.12); }}
+    100% {{ opacity: 1; transform: scale(1); }}
+}}
+@keyframes shine {{
+    from {{ background-position: 150% 0; }}
+    to   {{ background-position: -50% 0; }}
+}}
+@keyframes santaDance {{
+    0%, 100% {{ transform: rotate(-3deg) translateY(0); }}
+    50%      {{ transform: rotate(3deg) translateY(-6px); }}
+}}
+@keyframes santaEnter {{
+    from {{ opacity: 0; transform: translateX(40px) rotate(8deg); }}
+    to   {{ opacity: 1; transform: none; }}
+}}
+@keyframes pulse {{
+    0%, 100% {{ transform: scale(1); box-shadow: 0 0 0 0 rgba(192, 57, 43, 0.45); }}
+    50%      {{ transform: scale(1.04); box-shadow: 0 0 0 10px rgba(192, 57, 43, 0); }}
+}}
+@keyframes barFill {{
+    from {{ transform: scaleX(0); }}
+    to   {{ transform: scaleX(1); }}
+}}
+@keyframes snowFall {{
+    0%   {{ transform: translate(0, -20px); }}
+    50%  {{ transform: translate(14px, 320px); }}
+    100% {{ transform: translate(-8px, 680px); }}
+}}
+@keyframes cardPop {{
+    0%   {{ opacity: 0; transform: translateY(20px) scale(0.92); }}
+    70%  {{ opacity: 1; transform: translateY(-4px) scale(1.02); }}
+    100% {{ opacity: 1; transform: none; }}
+}}
+@keyframes avatarSpin {{
+    from {{ opacity: 0; transform: rotate(-180deg) scale(0.3); }}
+    to   {{ opacity: 1; transform: none; }}
+}}
+
+/* page entrance, staggered */
+.hero {{ animation: fadeUp 0.7s ease-out both; }}
+.step {{ animation: fadeUp 0.6s ease-out both; }}
+.step:nth-child(1) {{ animation-delay: 0.35s; }}
+.step:nth-child(2) {{ animation-delay: 0.5s; }}
+.step:nth-child(3) {{ animation-delay: 0.65s; }}
+.section-head {{ animation: fadeUp 0.6s ease-out 0.8s both; }}
+div[data-testid="stForm"] {{ animation: fadeUp 0.6s ease-out 0.95s both; }}
+.footer {{ animation: fadeUp 0.6s ease-out 1.1s both; }}
+
+/* hero snowfall (plain white dots, inside the hero only) */
+.hero-text {{ position: relative; }}
+.snow {{
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    border-radius: inherit;
+}}
+.snow span {{
+    position: absolute;
+    top: -12px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 3px rgba(160, 124, 95, 0.45);
+    animation-name: snowFall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+}}
+
+/* split-text title: letters rise in one by one */
+.hero-title .word {{
+    display: inline-block;
+    white-space: nowrap;
+}}
+.hero-title .ltr {{
+    display: inline-block;
+    font-family: 'Fredoka', sans-serif !important;
+    animation: letterRise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}}
+
+/* "Gift": pops in, then a shiny sweep keeps running */
+.hero-title .accent {{
+    display: inline-block;
+    background: linear-gradient(110deg, var(--red) 40%, #ff9a8a 50%, var(--red) 60%);
+    background-size: 250% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation:
+        popIn 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.55s both,
+        shine 3s linear 1.4s infinite;
+}}
+
+.kicker {{ animation: fadeUp 0.5s ease-out 0.15s both; }}
+.hero-sub {{ animation: fadeUp 0.6s ease-out 1.0s both; }}
+.hero-tag {{ animation: fadeUp 0.6s ease-out 1.15s both; }}
+
+/* countdown badge: appears, then a soft heartbeat */
+.countdown {{
+    animation:
+        popIn 0.6s ease-out 1.3s both,
+        pulse 2.4s ease-in-out 2s infinite;
+}}
+
+/* Santa slides in, then keeps dancing */
+.santa-img {{
+    transform-origin: 50% 90%;
+    animation:
+        santaEnter 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s both,
+        santaDance 2.2s ease-in-out 1.1s infinite;
+}}
+
+/* step progress bars fill up */
+.step .bar span {{
+    transform-origin: left center;
+    animation: barFill 1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}}
+.step:nth-child(1) .bar span {{ animation-delay: 0.8s; }}
+.step:nth-child(2) .bar span {{ animation-delay: 1.0s; }}
+.step:nth-child(3) .bar span {{ animation-delay: 1.2s; }}
+
+/* shiny sweep across the red buttons */
+div.stButton > button,
+div[data-testid="stFormSubmitButton"] > button {{
+    background-image: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.35) 50%, transparent 65%);
+    background-size: 250% 100%;
+    background-repeat: no-repeat;
+    animation: shine 3.2s linear infinite;
+}}
+div.stButton > button:active,
+div[data-testid="stFormSubmitButton"] > button:active {{
+    transform: scale(0.97);
+}}
+
+/* assignment reveal */
+.assign-card {{ animation: cardPop 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; }}
+.avatar {{ animation: avatarSpin 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s both; }}
+.assign-top .who {{ animation: fadeUp 0.6s ease-out 0.35s both; }}
+.pill {{ animation: fadeUp 0.5s ease-out both; }}
+.pill:nth-child(1) {{ animation-delay: 0.5s; }}
+.pill:nth-child(2) {{ animation-delay: 0.6s; }}
+.pill:nth-child(3) {{ animation-delay: 0.7s; }}
+.pill:nth-child(4) {{ animation-delay: 0.8s; }}
+.secret-note {{ animation: fadeUp 0.5s ease-out 0.95s both; }}
+
+/* respect "reduce motion" settings */
+@media (prefers-reduced-motion: reduce) {{
+    .hero, .hero *, .step, .step *, .section-head, .footer,
+    div[data-testid="stForm"], .assign-card, .assign-card *,
+    div.stButton > button, div[data-testid="stFormSubmitButton"] > button {{
+        animation: none !important;
+    }}
+    .snow {{ display: none; }}
+}}
+
 /* ---------- Responsive ---------- */
 @media (max-width: 768px) {{
     .main .block-container,
@@ -539,11 +705,43 @@ else:
         f'<span class="lbl">{"day" if _days_left == 1 else "days"} until<br>Christmas</span>'
     )
 
+# Split-text title: each letter gets its own staggered animation delay
+def _split_word(word, start_index):
+    letters = "".join(
+        f'<span class="ltr" style="animation-delay:{0.2 + (start_index + i) * 0.045:.3f}s">{ch}</span>'
+        for i, ch in enumerate(word)
+    )
+    return f'<span class="word">{letters}</span>'
+
+
+_title_html = (
+    _split_word("Christmas", 0)
+    + ' <span class="accent">Gift</span> '
+    + _split_word("Exchange", 13)
+)
+
+# Gentle snowfall inside the hero: fixed layout so it doesn't reset on reruns
+_SNOWFLAKES = [
+    # (left %, size px, fall seconds, delay seconds, opacity)
+    (4, 5, 11, -2, 0.9), (11, 3, 9, -7, 0.7), (18, 6, 13, -4, 0.85),
+    (26, 4, 10, -9, 0.75), (33, 3, 12, -1, 0.6), (41, 5, 14, -6, 0.9),
+    (49, 4, 9, -3, 0.7), (56, 6, 12, -10, 0.8), (63, 3, 11, -5, 0.65),
+    (70, 5, 13, -8, 0.85), (77, 4, 10, -2, 0.7), (84, 6, 14, -11, 0.9),
+    (91, 3, 9, -4, 0.6), (96, 5, 12, -7, 0.8), (37, 4, 15, -12, 0.55),
+    (60, 3, 16, -13, 0.55),
+]
+_snow_html = '<div class="snow" aria-hidden="true">' + "".join(
+    f'<span style="left:{left}%;width:{size}px;height:{size}px;'
+    f'animation-duration:{dur}s;animation-delay:{delay}s;opacity:{op}"></span>'
+    for left, size, dur, delay, op in _SNOWFLAKES
+) + '</div>'
+
 st.markdown(
     '<div class="hero">'
+    f'{_snow_html}'
     '<div class="hero-text">'
     '<p class="kicker">Family Christmas Exchange 2026</p>'
-    '<h1 class="hero-title">Christmas <span class="accent">Gift</span> Exchange</h1>'
+    f'<h1 class="hero-title">{_title_html}</h1>'
     '<p class="hero-sub">The Wilson-Ekaun Family Christmas Exchange 2026 </p>'
     '<p class="hero-tag">Christmas is about giving, sharing and making memories. ❤️</p>'
     f'<div class="countdown">{_countdown}</div>'

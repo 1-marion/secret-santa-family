@@ -139,7 +139,7 @@ p, label {{
 .hero-title {{
     font-family: 'Fredoka', sans-serif !important;
     color: var(--brown-dark) !important;
-    font-size: 46px;
+    font-size: clamp(32px, 6vw, 46px);
     font-weight: 700;
     line-height: 1.05;
     margin: 0 0 10px 0;
@@ -190,7 +190,7 @@ p, label {{
 .santa-wrap {{
     position: relative;
     flex: 0 0 auto;
-    width: 230px;
+    width: clamp(160px, 30vw, 230px);
     margin: -20px auto -16px;
 }}
 .santa-img {{
@@ -255,10 +255,6 @@ p, label {{
     );
 }}
 
-@media (max-width: 640px) {{
-    .steps {{ grid-template-columns: 1fr; }}
-    .hero-title {{ font-size: 36px; }}
-}}
 
 /* ---------- Reveal section ---------- */
 .section-head {{
@@ -438,6 +434,80 @@ div[data-testid="stAlert"] {{
     color: var(--brown) !important;
     font-weight: 700;
     box-shadow: 0 4px 12px rgba(92, 53, 25, 0.12);
+}}
+/* ---------- Responsive ---------- */
+@media (max-width: 768px) {{
+    .main .block-container,
+    [data-testid="stMainBlockContainer"] {{
+        padding-top: 1.5rem;
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }}
+    .hero {{
+        padding: 40px 26px 28px;
+    }}
+}}
+
+@media (max-width: 640px) {{
+    /* stack the hero: Santa on top, text centred underneath */
+    .hero {{
+        flex-direction: column-reverse;
+        text-align: center;
+        padding: 34px 18px 24px;
+        gap: 8px;
+        border-radius: 22px;
+    }}
+    .hero-text {{
+        flex: 1 1 auto;
+        min-width: 0;
+        width: 100%;
+    }}
+    .santa-wrap {{
+        width: clamp(140px, 48vw, 200px);
+        margin: 0 auto;
+    }}
+    .hero-sub {{ font-size: 15px; }}
+    .hero-tag {{ font-size: 13px; margin-bottom: 16px; }}
+
+    .steps {{
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }}
+
+    .section-head h3 {{ font-size: 20px; }}
+    .section-head .icon {{
+        width: 40px;
+        height: 40px;
+        font-size: 20px;
+        flex: 0 0 auto;
+    }}
+
+    div[data-testid="stForm"] {{
+        padding: 16px 14px 12px;
+    }}
+
+    .assign-card {{ padding: 16px; }}
+    .avatar {{
+        width: 46px;
+        height: 46px;
+        font-size: 22px;
+        flex: 0 0 auto;
+    }}
+    .assign-top .who {{
+        font-size: 24px;
+        word-break: break-word;
+    }}
+    .pill {{
+        font-size: 12px;
+        padding: 5px 10px;
+    }}
+}}
+
+@media (max-width: 380px) {{
+    .kicker {{ font-size: 10px; letter-spacing: 1.5px; }}
+    .countdown .num {{ font-size: 26px; }}
+    .countdown .lbl {{ font-size: 12px; }}
+    .footer span {{ font-size: 13px; padding: 8px 14px; }}
 }}
 </style>
 """, unsafe_allow_html=True)
